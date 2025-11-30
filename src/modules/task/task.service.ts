@@ -44,8 +44,10 @@ export class TaskService {
     const filter: Record<string, unknown> = {};
 
     if (filterQuery.search) {
-      filter.title = { $regex: filterQuery.search, $options: 'i' };
-      filter.description = { $regex: filterQuery.search, $options: 'i' };
+      filter['$or'] = [
+        { title: { $regex: filterQuery.search, $options: 'i' } },
+        { description: { $regex: filterQuery.search, $options: 'i' } }
+      ]
     }
     if (filterQuery.status) {
       filter.status = filterQuery.status;
@@ -79,6 +81,7 @@ export class TaskService {
   }
 
   async updateTask(id: string, updateTaskDto: UpdateTaskDto) {
+
     const taskUpdate = await this.findById(id);
     if (!taskUpdate) {
       throw new NotFoundException('Task not found');
